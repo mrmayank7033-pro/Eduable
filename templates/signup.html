@@ -1,0 +1,29 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block panel %}
+<h2 class="auth-h">Create your account</h2>
+<p class="auth-p">You get a personal class code as soon as you sign up.</p>
+{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('signup') }}" class="stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="name">Full name</label>
+    <input id="name" name="name" type="text" autocomplete="name" required maxlength="60" value="{{ v.name }}">
+  </div>
+  <div class="field">
+    <label for="school">School</label>
+    <input id="school" name="school" type="text" autocomplete="organization" required maxlength="100" value="{{ v.school }}">
+  </div>
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required value="{{ v.email }}">
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="pw-hint">
+    <p class="hint" id="pw-hint">At least 8 characters.</p>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+</form>
+<p class="auth-alt">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+{% endblock %}

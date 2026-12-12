@@ -1,0 +1,54 @@
+{%- from "_icons.html" import icon -%}
+<!doctype html>
+<html lang="en" data-theme="{{ teacher.theme if teacher else 'auto' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}Home{% endblock %} - Eduable</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to main content</a>
+
+<aside class="side">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="mark" aria-hidden="true">E</span>Eduable</a>
+  <nav aria-label="Primary" class="side-nav">
+    {% for ep, label, ic in nav_items %}
+    <a href="{{ url_for(ep) }}" class="nav-link{{ ' is-active' if request.endpoint == ep }}"{% if request.endpoint == ep %} aria-current="page"{% endif %}>{{ icon(ic) }}<span>{{ label }}</span></a>
+    {% endfor %}
+    <a href="{{ url_for('settings') }}" class="nav-link{{ ' is-active' if request.endpoint == 'settings' }}"{% if request.endpoint == 'settings' %} aria-current="page"{% endif %}>{{ icon('sliders') }}<span>Settings</span></a>
+  </nav>
+  <div class="side-user">
+    <a href="{{ url_for('profile') }}" class="side-me">
+      <span class="avatar av-{{ teacher.id % 5 }}" aria-hidden="true">{{ teacher.name|initials }}</span>
+      <span class="side-me-text"><strong>{{ teacher.name }}</strong><small>{{ teacher.school }}</small></span>
+    </a>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-quiet btn-sm btn-block" type="submit">{{ icon('logout') }}Log out</button>
+    </form>
+  </div>
+</aside>
+
+<header class="mtop">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="mark" aria-hidden="true">E</span>Eduable</a>
+  <a href="{{ url_for('profile') }}" class="avatar av-{{ teacher.id % 5 }}" aria-label="Your profile">{{ teacher.name|initials }}</a>
+</header>
+
+<main id="main" class="main">
+{% block content %}{% endblock %}
+</main>
+
+<nav class="tabbar" aria-label="Primary">
+  {% for ep, label, ic in nav_items %}
+  <a href="{{ url_for(ep) }}" class="tab-link{{ ' is-active' if request.endpoint == ep }}"{% if request.endpoint == ep %} aria-current="page"{% endif %}>{{ icon(ic) }}<span>{{ label }}</span></a>
+  {% endfor %}
+</nav>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

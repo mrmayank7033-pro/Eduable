@@ -1,0 +1,51 @@
+{% extends "auth_base.html" %}
+{% set mode = mode or 'teacher' %}
+{% block title %}{{ 'Join your class' if mode == 'student' else 'Log in' }}{% endblock %}
+{% block panel %}
+<nav class="role-tabs" aria-label="Who is logging in">
+  <a href="{{ url_for('login') }}" class="role-tab" {% if mode == 'teacher' %}aria-current="page"{% endif %}>Teacher</a>
+  <a href="{{ url_for('join') }}" class="role-tab" {% if mode == 'student' %}aria-current="page"{% endif %}>Student</a>
+</nav>
+{% if mode == 'student' %}
+<div class="student-panel">
+  <h2 class="auth-h">Join your class</h2>
+  <p class="auth-p">Type your name, your class and the code your teacher gave you.</p>
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('join') }}" class="stack" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ nxt }}">
+    <div class="field">
+      <label for="name">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="given-name" maxlength="40" required value="{{ v.name if v else '' }}">
+    </div>
+    <div class="field">
+      <label for="class_name">Your class</label>
+      <input id="class_name" name="class_name" type="text" maxlength="20" placeholder="For example 6B" required value="{{ v.class_name if v else '' }}">
+    </div>
+    <div class="field">
+      <label for="code">Class code</label>
+      <input id="code" name="code" type="text" class="code-input" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" required value="{{ v.code if v else '' }}">
+    </div>
+    <button class="btn btn-primary btn-block" type="submit">Join class</button>
+  </form>
+  <p class="auth-alt">No password. Type the same name and class again and you get your lessons and badges back.</p>
+</div>
+{% else %}
+<h2 class="auth-h">Log in</h2>
+<p class="auth-p">Use the email and password you signed up with.</p>
+{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('login', next=request.args.get('next')) }}" class="stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required value="{{ email }}">
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Log in</button>
+</form>
+<p class="auth-alt">New to Eduable? <a href="{{ url_for('signup') }}">Create an account</a></p>
+{% endif %}
+{% endblock %}

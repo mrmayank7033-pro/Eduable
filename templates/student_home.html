@@ -1,0 +1,67 @@
+{% extends "student_base.html" %}
+{% from "_medals.html" import medal %}
+{% block title %}Learn - Eduable{% endblock %}
+{% block bodyclass %}has-tabbar{% endblock %}
+{% block content %}
+<header class="hello">
+  <div>
+    <h1>Hi {{ student.name.split(' ')[0] }}</h1>
+    <p class="lead">{{ student.class_name }} &middot; {{ student.teacher_name }}, {{ student.school }}</p>
+  </div>
+  <form method="post" action="{{ url_for('student_leave') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-quiet" type="submit">Log out</button>
+  </form>
+</header>
+
+<ul class="chips" aria-label="Your progress">
+  <li class="chip-stat"><strong>{{ finished }}</strong><span>{{ 'lesson' if finished == 1 else 'lessons' }} finished</span></li>
+  <li class="chip-stat"><strong>{{ seconds|hm }}</strong><span>learned</span></li>
+  <li class="chip-stat"><a href="{{ url_for('student_profile') }}"><strong>{{ earned_count }}<small> of {{ badge_total }}</small></strong><span>badges</span></a></li>
+</ul>
+
+<div class="top-cards">
+  {% if resume %}
+  <a class="resume" href="{{ url_for('student_read', lesson_id=resume.id) }}">
+    <span class="resume-label">Keep reading</span>
+    <span class="resume-title">{{ resume.title }}</span>
+    <span class="bar" aria-hidden="true"><span class="bar-fill" data-pct="{{ (resume.position * 100 // resume.total) }}"></span></span>
+    <span class="resume-meta">{{ (resume.position * 100 // resume.total) }}% read &middot; Continue</span>
+  </a>
+  {% endif %}
+  {% if nxt %}
+  {% set b, frac, text = nxt %}
+  <a class="nextbadge" href="{{ url_for('student_profile') }}" aria-label="Next badge: {{ b.name }}, {{ text }}">
+    <span class="ring-wrap">
+      <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15.9" pathLength="100"/><circle class="ring-fg" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="{{ (frac * 100)|round(0)|int }} 100" transform="rotate(-90 18 18)"/></svg>
+      <span class="ring-medal">{{ medal(b.kind, b.tier, False) }}</span>
+    </span>
+    <span class="nb-text"><span class="nb-label">Next badge</span><strong>{{ b.name }}</strong><span>{{ text }}</span></span>
+  </a>
+  {% endif %}
+</div>
+
+<h2 class="section">Your lessons</h2>
+{% if lessons %}
+<ul class="tiles">
+  {% for l in lessons %}
+  {% set pct = (l.position * 100 // l.total) if l.total else 0 %}
+  <li>
+    <a class="tile {{ 'is-done' if l.done }}" href="{{ url_for('student_read', lesson_id=l.id) }}">
+      <span class="tile-title">{{ l.title }}</span>
+      <span class="tile-meta">Grade {{ l.grade }}</span>
+      <span class="bar" aria-hidden="true"><span class="bar-fill" data-pct="{{ 100 if l.done else pct }}"></span></span>
+      <span class="state {{ 'state-done' if l.done }}">
+        {% if l.done %}Finished{% elif pct %}{{ pct }}% read &middot; Continue{% else %}Start{% endif %}
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<section class="empty">
+  <h2>No lessons yet</h2>
+  <p>Your teacher has not shared a lesson yet. Check back soon.</p>
+</section>
+{% endif %}
+{% endblock %}

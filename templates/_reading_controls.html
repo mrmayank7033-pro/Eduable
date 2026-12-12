@@ -1,0 +1,50 @@
+{# Shared by the settings page and the reader panel. student.js reads the data-pref attributes. #}
+<div class="ctl-group" role="group" aria-labelledby="{{ pid }}-font">
+  <h3 id="{{ pid }}-font">Font</h3>
+  <div class="seg" data-pref="font">
+    <button type="button" data-value="atkinson" class="f-atkinson">Atkinson</button>
+    <button type="button" data-value="opendyslexic" class="f-opendyslexic">OpenDyslexic</button>
+    <button type="button" data-value="verdana" class="f-verdana">Verdana</button>
+    <button type="button" data-value="arial" class="f-arial">Arial</button>
+  </div>
+</div>
+
+<div class="ctl-group">
+  <h3>Colours</h3>
+  <div class="swatches" data-pref="theme">
+    <button type="button" data-value="paper" class="sw sw-paper"><span>Paper</span></button>
+    <button type="button" data-value="mist" class="sw sw-mist"><span>Mist</span></button>
+    <button type="button" data-value="night" class="sw sw-night"><span>Night</span></button>
+    <button type="button" data-value="contrast" class="sw sw-contrast"><span>High contrast</span></button>
+  </div>
+</div>
+
+<div class="ctl-group">
+  <label for="{{ pid }}-size">Text size <output id="{{ pid }}-size-out"></output></label>
+  <input id="{{ pid }}-size" type="range" min="16" max="56" step="2" data-range="size">
+</div>
+<div class="ctl-group">
+  <label for="{{ pid }}-line">Line spacing <output id="{{ pid }}-line-out"></output></label>
+  <input id="{{ pid }}-line" type="range" min="1.4" max="2.8" step="0.1" data-range="line">
+</div>
+<div class="ctl-group">
+  <label for="{{ pid }}-letter">Letter spacing <output id="{{ pid }}-letter-out"></output></label>
+  <input id="{{ pid }}-letter" type="range" min="0" max="0.2" step="0.01" data-range="letter">
+</div>
+
+<div class="ctl-group">
+  <h3>Reading aloud speed</h3>
+  <div class="seg" data-pref="speed">
+    <button type="button" data-value="0.6">Slow</button>
+    <button type="button" data-value="0.8">Easy</button>
+    <button type="button" data-value="1">Normal</button>
+    <button type="button" data-value="1.2">Fast</button>
+  </div>
+</div>
+
+<div class="ctl-group">
+  <label class="switch">
+    <input type="checkbox" data-toggle="focus">
+    <span>Focus mode: fade every sentence except the one you are on</span>
+  </label>
+</div>

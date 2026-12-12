@@ -1,0 +1,20 @@
+{% extends "student_base.html" %}
+{% block title %}Reading settings - Eduable{% endblock %}
+{% block content %}
+<header class="page-head">
+  <a class="back" href="{{ back }}">&larr; Back</a>
+  <h1>Reading settings</h1>
+  <p class="lead">Change anything here and the sample updates straight away. Your choices are saved for you.</p>
+</header>
+<div class="settings-grid">
+  <section class="panel" aria-label="Controls">
+    {% set pid = 'st' %}
+    {% include "_reading_controls.html" %}
+  </section>
+  <section class="panel preview-panel" aria-label="Sample">
+    <h2>Sample</h2>
+    <p class="reader sample" id="sample">The sun heats the oceans every day. Warm water rises into the sky as vapour. <span class="s on">This sentence shows how focus mode looks.</span> Plants take in water through their roots.</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='student.js') }}"></script>{% endblock %}

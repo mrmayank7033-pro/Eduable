@@ -1,0 +1,41 @@
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<section class="profile-head" aria-label="Your profile">
+  <div class="ring"><span class="avatar avatar-xl av-{{ teacher.id % 5 }}" aria-hidden="true">{{ teacher.name|initials }}</span></div>
+  <div class="profile-info">
+    <div class="profile-top">
+      <h1>{{ teacher.name }}</h1>
+      <a class="btn btn-quiet btn-sm" href="{{ url_for('settings', section='profile') }}">Edit profile</a>
+      <a class="btn btn-quiet btn-sm btn-icon" href="{{ url_for('settings') }}" aria-label="Settings">{{ icon('sliders') }}</a>
+    </div>
+    <ul class="profile-stats">
+      <li><strong>{{ total }}</strong> {{ 'lesson' if total == 1 else 'lessons' }}</li>
+      <li><strong>{{ approved }}</strong> approved</li>
+      <li><strong>{{ students }}</strong> {{ 'student' if students == 1 else 'students' }}</li>
+    </ul>
+    <p class="profile-school"><strong>{{ teacher.school }}</strong></p>
+    {% if teacher.bio %}<p class="profile-bio">{{ teacher.bio }}</p>{% else %}<p class="profile-bio muted">Add a short bio in Edit profile.</p>{% endif %}
+    <p class="profile-code"><span class="muted">Class code</span> <strong data-code>{{ teacher.join_code|fmtcode }}</strong>
+      <button class="btn btn-quiet btn-sm" type="button" data-copy="{{ teacher.join_code|fmtcode }}">{{ icon('copy') }}Copy</button></p>
+  </div>
+</section>
+
+<section aria-labelledby="tiles-h">
+  <h2 id="tiles-h" class="tiles-tab">Approved lessons</h2>
+  {% if tiles %}
+  <ul class="tiles">
+    {% for l in tiles %}
+    <li><a class="tile t-{{ loop.index0 % 5 }}" href="{{ url_for('student_read', lesson_id=l.id) }}" target="_blank" rel="noopener"><span>{{ l.title }}</span></a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">
+    <p><strong>Nothing approved yet.</strong></p>
+    <p class="muted">Approved lessons show up here as tiles.</p>
+    <a class="btn btn-quiet" href="{{ url_for('create') }}">Create a lesson</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

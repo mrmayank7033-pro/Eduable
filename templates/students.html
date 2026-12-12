@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Students</h1>
+    <p class="muted">Students who join with your class code appear here, with their reading time and badges.</p>
+  </div>
+</header>
+
+{% if students %}
+<ul class="rows">
+  {% for s in students %}
+  <li data-id="{{ s.id }}" data-student>
+    <span class="avatar av-{{ loop.index0 % 5 }}" aria-hidden="true">{{ s.name|initials }}</span>
+    <div class="row-main"><strong>{{ s.name }}</strong><span class="muted">Class {{ s.class_name }}</span></div>
+    <span class="row-date muted">{{ s.finished }} of {{ approved }} finished</span>
+    <span class="row-date muted">{{ s.seconds|hm }} learned</span>
+    <span class="row-date muted">{{ s.badge_count }} {{ 'badge' if s.badge_count == 1 else 'badges' }}</span>
+    <span class="row-date muted">Active {{ s.last_seen|ago }}</span>
+    <button class="btn btn-quiet btn-sm btn-danger-text" type="button" data-action="remove-student" aria-label="Remove {{ s.name }}">Remove</button>
+  </li>
+  {% endfor %}
+</ul>
+<p class="muted small">Someone who is not in your class joined with your code? Remove them, then make a new code in Settings.</p>
+{% else %}
+<section class="empty empty-lg">
+  <h2>No students yet</h2>
+  <p class="muted">Share your class code. This is what students do:</p>
+  <ol class="how">
+    <li>Open <strong>{{ request.host_url }}login</strong> and choose <strong>Student</strong>.</li>
+    <li>Type their name, their class and your code.</li>
+    <li>They appear on this page.</li>
+  </ol>
+  <p class="code-inline" data-code>{{ teacher.join_code|fmtcode }}</p>
+  <button class="btn btn-quiet" type="button" data-copy="{{ teacher.join_code|fmtcode }}">{{ icon('copy') }}Copy code</button>
+</section>
+{% endif %}
+{% endblock %}

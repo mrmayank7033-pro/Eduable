@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ title }} - Eduable</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<main class="center-page">
+  <div>
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ message }}</p>
+    <p><a class="btn btn-primary" href="{{ url_for('index') }}">Go to Eduable</a></p>
+  </div>
+</main>
+</body>
+</html>

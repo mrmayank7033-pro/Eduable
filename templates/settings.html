@@ -1,0 +1,94 @@
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Settings</h1></header>
+
+<div class="settings{{ ' has-detail' if has_detail }}">
+  <nav class="menu" aria-label="Settings">
+    {% for key, label, ic in sections %}
+    <a href="{{ url_for('settings', section=key) }}" class="menu-link{{ ' is-active' if key == section and has_detail or (key == section and not has_detail) }}"{% if key == section %} aria-current="page"{% endif %}>
+      {{ icon(ic) }}<span>{{ label }}</span>{{ icon('chevron') }}
+    </a>
+    {% endfor %}
+  </nav>
+
+  <section class="pane panel" aria-labelledby="pane-h">
+    <a class="pane-back" href="{{ url_for('settings') }}">{{ icon('back') }}Settings</a>
+
+    {% if section == 'profile' %}
+    <h2 id="pane-h">Edit profile</h2>
+    <div class="pane-me">
+      <span class="avatar avatar-lg av-{{ teacher.id % 5 }}" aria-hidden="true">{{ teacher.name|initials }}</span>
+      <div><strong>{{ teacher.name }}</strong><br><span class="muted">{{ teacher.school }}</span></div>
+    </div>
+    <form class="stack" data-api="/api/settings/profile" data-done="Profile saved" data-after="reload" novalidate>
+      <div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" maxlength="60" value="{{ teacher.name }}" required></div>
+      <div class="field"><label for="school">School</label><input id="school" name="school" type="text" maxlength="100" value="{{ teacher.school }}" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ teacher.email }}" required></div>
+      <div class="field"><label for="bio">Bio</label><textarea id="bio" name="bio" rows="3" maxlength="160">{{ teacher.bio }}</textarea><p class="hint">Up to 160 characters.</p></div>
+      <p class="form-error" role="alert"></p>
+      <div class="btn-row"><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+
+    {% elif section == 'password' %}
+    <h2 id="pane-h">Password</h2>
+    <form class="stack" data-api="/api/settings/password" data-done="Password changed" data-reset novalidate>
+      <div class="field"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="new">New password</label><input id="new" name="new" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><p class="hint">At least 8 characters.</p></div>
+      <div class="field"><label for="confirm">Confirm new password</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" required></div>
+      <p class="form-error" role="alert"></p>
+      <div class="btn-row"><button class="btn btn-primary" type="submit">Change password</button></div>
+    </form>
+
+    {% elif section == 'code' %}
+    <h2 id="pane-h">Class code</h2>
+    <p class="muted">Students will use this code with their name and class to join you. Student join is not live yet.</p>
+    <p class="code-inline" data-code>{{ teacher.join_code|fmtcode }}</p>
+    <div class="btn-row">
+      <button class="btn btn-quiet" type="button" data-copy="{{ teacher.join_code|fmtcode }}">{{ icon('copy') }}Copy code</button>
+      <button class="btn btn-quiet" type="button" id="regen">{{ icon('refresh') }}Make a new code</button>
+    </div>
+    <p class="hint">A new code stops the old one working straight away. Students who already joined stay in your class.</p>
+
+    {% elif section == 'defaults' %}
+    <h2 id="pane-h">Teaching defaults</h2>
+    <p class="muted">New lessons start with these choices. You can change them for each lesson.</p>
+    <form class="stack" data-api="/api/settings/defaults" data-done="Defaults saved" novalidate>
+      <div class="field"><label for="grade">Grade</label>
+        <select id="grade" name="grade">{% for g in range(3, 11) %}<option value="{{ g }}"{{ ' selected' if g == teacher.default_grade }}>Grade {{ g }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="need">Learner need</label>
+        <select id="need" name="need">{% for key, label in needs.items() %}<option value="{{ key }}"{{ ' selected' if key == teacher.default_need }}>{{ label }}</option>{% endfor %}</select></div>
+      <p class="form-error" role="alert"></p>
+      <div class="btn-row"><button class="btn btn-primary" type="submit">Save defaults</button></div>
+    </form>
+
+    {% elif section == 'appearance' %}
+    <h2 id="pane-h">Appearance</h2>
+    <fieldset class="opts">
+      <legend class="sr-only">Theme</legend>
+      {% for key, label in [('auto', 'Match my device'), ('light', 'Light'), ('dark', 'Dark')] %}
+      <label class="opt"><input type="radio" name="theme" value="{{ key }}"{{ ' checked' if teacher.theme == key }}><span>{{ label }}</span></label>
+      {% endfor %}
+    </fieldset>
+
+    {% elif section == 'account' %}
+    <h2 id="pane-h">Account</h2>
+    <form method="post" action="{{ url_for('logout') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="btn-row"><button class="btn btn-quiet" type="submit">{{ icon('logout') }}Log out</button></div>
+    </form>
+    <div class="danger-zone">
+      <h3>Delete account</h3>
+      <p class="muted">This deletes your profile, class code and all your lessons. It cannot be undone.</p>
+      <form class="stack" data-api="/api/account/delete" data-confirm="Delete your account and all your lessons? This cannot be undone." data-after="login" data-done="Account deleted" novalidate>
+        <div class="field"><label for="del-pw">Your password</label><input id="del-pw" name="password" type="password" autocomplete="current-password" required></div>
+        <p class="form-error" role="alert"></p>
+        <div class="btn-row"><button class="btn btn-danger" type="submit">Delete my account</button></div>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='settings.js') }}"></script>{% endblock %}

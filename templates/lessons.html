@@ -1,0 +1,48 @@
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Lessons{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Lessons</h1>
+    <p class="muted">Only approved lessons can be shared with students.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('create') }}">{{ icon('plus') }}New lesson</a>
+</header>
+
+{% if lessons %}
+<div class="tabs" role="group" aria-label="Filter lessons">
+  <button class="tab" type="button" data-filter="all" aria-pressed="true">All</button>
+  <button class="tab" type="button" data-filter="approved" aria-pressed="false">Approved</button>
+  <button class="tab" type="button" data-filter="draft" aria-pressed="false">Drafts</button>
+</div>
+<div class="lesson-grid">
+  {% for l in lessons %}
+  <article class="lesson-card" data-id="{{ l.id }}" data-status="{{ 'approved' if l.approved else 'draft' }}">
+    <div class="lc-top">
+      <span class="chip {{ 'chip-ok' if l.approved else 'chip-draft' }}">{{ 'Approved' if l.approved else 'Draft' }}</span>
+      <span class="muted lc-date">{{ l.created|fmtdate }}</span>
+    </div>
+    <h3><span class="{{ 'marked' if l.approved }}">{{ l.title }}</span></h3>
+    <p class="lc-snip">{{ l.text|truncate(120) }}</p>
+    <p class="muted lc-meta">Grade {{ l.grade }}, {{ l.need|needlabel }}</p>
+    <div class="lc-actions">
+      {% if l.approved %}
+        <button class="btn btn-quiet btn-sm" type="button" data-copy-link="{{ url_for('student_read', lesson_id=l.id) }}">{{ icon('link') }}Copy lesson link</button>
+      {% else %}
+        <button class="btn btn-primary btn-sm" type="button" data-action="approve">{{ icon('check') }}Approve</button>
+      {% endif %}
+      <button class="btn btn-quiet btn-sm btn-danger-text" type="button" data-action="delete" aria-label="Delete {{ l.title }}">{{ icon('trash') }}Delete</button>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<p id="filter-empty" class="empty" hidden>Nothing here yet.</p>
+{% else %}
+<div class="empty">
+  <p><strong>No lessons yet.</strong></p>
+  <p class="muted">Lessons you create will show up here.</p>
+  <a class="btn btn-primary" href="{{ url_for('create') }}">Create a lesson</a>
+</div>
+{% endif %}
+{% endblock %}

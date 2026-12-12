@@ -1,0 +1,41 @@
+{% extends "student_base.html" %}
+{% block title %}{{ lesson.title }} - Eduable{% endblock %}
+{% block bodyclass %}reading{% endblock %}
+{% block topbar %}
+<header class="read-top">
+  <a class="back" href="{{ url_for('student_home') }}">&larr; Lessons</a>
+  <span class="read-progress" aria-hidden="true"><span class="bar"><span class="bar-fill" id="topbar-fill" data-pct="0"></span></span></span>
+  <button class="btn btn-quiet" id="open-settings" type="button" aria-haspopup="dialog" aria-label="Reading settings">Aa<span class="hide-sm">&nbsp;Settings</span></button>
+</header>
+{% endblock %}
+{% block tabbar %}{% endblock %}
+{% block content %}
+<article class="lesson">
+  <h1>{{ lesson.title }}</h1>
+  <div id="reader" class="reader" aria-label="Lesson text"></div>
+  <div class="finish" id="finish" hidden>
+    <p>You reached the end.</p>
+    <button class="btn btn-primary btn-lg" id="mark-done" type="button">I finished this lesson</button>
+  </div>
+</article>
+
+<div class="dock" role="region" aria-label="Reading aloud">
+  <button class="btn btn-primary btn-lg" id="play" type="button">Listen</button>
+  <button class="btn btn-quiet" id="back" type="button" aria-label="Previous sentence">&larr;</button>
+  <button class="btn btn-quiet" id="next" type="button" aria-label="Next sentence">&rarr;</button>
+  <button class="btn btn-quiet" id="stop" type="button">Stop</button>
+  <span id="voicenote" class="small muted"></span>
+</div>
+
+<dialog id="settings-dialog" class="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <h2 id="sheet-title">Reading settings</h2>
+    <button class="btn btn-quiet" id="close-settings" type="button">Done</button>
+  </div>
+  {% set pid = 'rd' %}
+  {% include "_reading_controls.html" %}
+</dialog>
+
+<script id="lesson-data" type="application/json">{{ {'id': lesson.id, 'text': lesson.text, 'position': prog.position if prog else 0, 'total': prog.total if prog else 0, 'done': true if (prog and prog.done) else false}|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='student.js') }}"></script>{% endblock %}

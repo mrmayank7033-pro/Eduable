@@ -1,0 +1,58 @@
+{% extends "student_base.html" %}
+{% from "_medals.html" import medal %}
+{% block title %}Profile - Eduable{% endblock %}
+{% block bodyclass %}has-tabbar{% endblock %}
+{% macro badge_card(b) %}
+<li class="bcard {{ 'is-earned' if b.earned else 'is-locked' }}" data-state="{{ 'earned' if b.earned else 'locked' }}">
+  <button class="bbtn" type="button" {% if b.earned %}data-shine{% endif %} aria-label="{{ b.name }}. {{ 'Earned ' ~ (b.earned|fmtdate) if b.earned else 'Locked. ' ~ b.text }}">
+    <span class="bmedal">{{ medal(b.kind, b.tier, not b.earned) }}</span>
+    <span class="bname">{{ b.name }}</span>
+    <span class="bdesc">{{ b.blurb }}</span>
+    {% if b.earned %}
+      <span class="bstate bstate-ok">Earned {{ b.earned|fmtdate }}</span>
+    {% else %}
+      <span class="bar" aria-hidden="true"><span class="bar-fill" data-pct="{{ b.frac }}"></span></span>
+      <span class="bstate">{{ b.text }}</span>
+    {% endif %}
+  </button>
+</li>
+{% endmacro %}
+{% block content %}
+<header class="profile-head">
+  <span class="avatar av-{{ prefs.avatar }}" id="avatar" aria-hidden="true">{{ student.name|initials }}</span>
+  <div>
+    <h1>{{ student.name }}</h1>
+    <p class="lead">{{ student.class_name }} &middot; {{ student.teacher_name }}, {{ student.school }}</p>
+    <p class="small muted">Joined {{ student.joined|fmtdate }}</p>
+  </div>
+</header>
+
+<div class="ctl-group avatar-pick">
+  <h3 id="av-label">Your colour</h3>
+  <div class="swatch-row" data-pref="avatar" role="group" aria-labelledby="av-label">
+    {% for i in range(6) %}<button type="button" data-value="{{ i }}" class="av-dot av-{{ i }}" aria-label="Colour {{ i + 1 }}"></button>{% endfor %}
+  </div>
+</div>
+
+<ul class="chips" aria-label="Your totals">
+  <li class="chip-stat"><strong>{{ finished }}</strong><span>{{ 'lesson' if finished == 1 else 'lessons' }} finished</span></li>
+  <li class="chip-stat"><strong>{{ seconds|hm }}</strong><span>learned</span></li>
+  <li class="chip-stat"><strong>{{ earned_count }}<small> of {{ badge_total }}</small></strong><span>badges</span></li>
+</ul>
+
+<section aria-labelledby="coll-h">
+  <div class="coll-head">
+    <h2 id="coll-h">Your badge collection</h2>
+    <div class="seg" id="badge-filter" role="group" aria-label="Show badges">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="earned" aria-pressed="false">Earned</button>
+      <button type="button" data-filter="locked" aria-pressed="false">Locked</button>
+    </div>
+  </div>
+  <h3 class="group-h">Lessons finished</h3>
+  <ul class="badge-grid">{% for b in groups.lessons %}{{ badge_card(b) }}{% endfor %}</ul>
+  <h3 class="group-h">Time learned</h3>
+  <ul class="badge-grid">{% for b in groups.hours %}{{ badge_card(b) }}{% endfor %}</ul>
+  <p id="filter-empty" class="empty" hidden>Nothing here yet. Finish a lesson to earn your first badge.</p>
+</section>
+{% endblock %}

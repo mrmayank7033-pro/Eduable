@@ -1,0 +1,103 @@
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Welcome back, {{ teacher.name.split()[0] }}</h1>
+    <p class="muted">{{ teacher.school }}</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('create') }}">{{ icon('plus') }}New lesson</a>
+</header>
+
+<div class="hero">
+  <section class="code-card" aria-labelledby="code-h">
+    <h2 id="code-h" class="code-title">Your class code</h2>
+    <p class="code-big" data-code>{{ teacher.join_code|fmtcode }}</p>
+    <p class="code-help">Students choose Student on the login page, then type this code with their name and class.</p>
+    <p class="code-note">Share it only with your class. If it leaks, make a new one in Manage code.</p>
+    <div class="code-actions">
+      <button class="btn btn-hl" type="button" data-copy="{{ teacher.join_code|fmtcode }}">{{ icon('copy') }}Copy code</button>
+      <a class="btn btn-ghost-inv" href="{{ url_for('settings', section='code') }}">Manage code</a>
+    </div>
+  </section>
+
+  <section class="next" aria-labelledby="next-h">
+    <h2 id="next-h">Next up</h2>
+    {% if total == 0 %}
+      <p>Adapt your first lesson. Paste the text, check the result, then approve it.</p>
+      <a class="btn btn-primary" href="{{ url_for('create') }}">Adapt a lesson</a>
+    {% elif drafts > 0 %}
+      <p>{{ drafts }} {{ 'lesson needs' if drafts == 1 else 'lessons need' }} your check before students can see {{ 'it' if drafts == 1 else 'them' }}.</p>
+      <a class="btn btn-primary" href="{{ url_for('lessons', filter='draft') }}">Review drafts</a>
+    {% else %}
+      <p>Every lesson is approved. Make another one when you are ready.</p>
+      <a class="btn btn-primary" href="{{ url_for('create') }}">New lesson</a>
+    {% endif %}
+  </section>
+</div>
+
+<dl class="strip" aria-label="Your numbers">
+  <div><dt>Lessons</dt><dd>{{ total }}</dd></div>
+  <div><dt>Approved</dt><dd>{{ approved }}</dd></div>
+  <div><dt>Drafts</dt><dd>{{ drafts }}</dd></div>
+  <div><dt>Students</dt><dd>{{ students }}</dd></div>
+</dl>
+
+<section aria-labelledby="act-h" class="activity">
+  <div class="section-head">
+    <h2 id="act-h">Class activity</h2>
+    {% if students %}<a href="{{ url_for('students') }}">See all students</a>{% endif %}
+  </div>
+  <dl class="strip strip-3" aria-label="Class totals">
+    <div><dt>Active this week</dt><dd>{{ active_week }}<small> of {{ students }}</small></dd></div>
+    <div><dt>Learning time</dt><dd>{{ class_seconds|hm }}</dd></div>
+    <div><dt>Badges earned</dt><dd>{{ badges_earned }}</dd></div>
+  </dl>
+  {% if activity %}
+  <ul class="rows">
+    {% for a in activity %}
+    <li>
+      <span class="avatar av-{{ loop.index0 % 5 }}" aria-hidden="true">{{ a.name|initials }}</span>
+      <div class="row-main">
+        <strong>{{ a.name }} <span class="muted">Class {{ a.class_name }}</span></strong>
+        <span class="muted">{{ a.title }}</span>
+      </div>
+      {% if a.done %}<span class="chip chip-ok">Finished</span>
+      {% else %}<span class="chip chip-draft">{{ (a.position * 100 // a.total) if a.total else 0 }}% read</span>{% endif %}
+      <span class="row-date muted">{{ a.updated|ago }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted activity-empty">{{ 'No student has opened a lesson yet.' if students else 'No students have joined yet. Share your class code to start.' }}</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="recent-h" class="recent">
+  <div class="section-head">
+    <h2 id="recent-h">Recent lessons</h2>
+    {% if recent %}<a href="{{ url_for('lessons') }}">See all lessons</a>{% endif %}
+  </div>
+  {% if recent %}
+  <ul class="rows">
+    {% for l in recent %}
+    <li>
+      <div class="row-main">
+        <strong>{{ l.title }}</strong>
+        <span class="muted">Grade {{ l.grade }}, {{ l.need|needlabel }}</span>
+      </div>
+      <span class="chip {{ 'chip-ok' if l.approved else 'chip-draft' }}">{{ 'Approved' if l.approved else 'Draft' }}</span>
+      <span class="row-date muted">{{ l.created|fmtdate }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty">
+    <p><strong>No lessons yet.</strong></p>
+    <p class="muted">Paste a lesson and Eduable will adapt it. You approve it before any student sees it.</p>
+    <a class="btn btn-quiet" href="{{ url_for('create') }}">Create your first lesson</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

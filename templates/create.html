@@ -1,0 +1,85 @@
+{% extends "app_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}New lesson{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>New lesson</h1>
+    <p class="muted">Paste a lesson, check the result, then approve it for your class.</p>
+  </div>
+  <ol class="steps" aria-label="Progress">
+    <li class="step is-active" data-step="1" aria-current="step"><span class="step-n">1</span>Add</li>
+    <li class="step" data-step="2"><span class="step-n">2</span>Check</li>
+    <li class="step" data-step="3"><span class="step-n">3</span>Approve</li>
+  </ol>
+</header>
+
+<div class="create-grid">
+  <section class="panel" aria-labelledby="add-h">
+    <h2 id="add-h">Your lesson</h2>
+    <div class="stack">
+      <div class="field">
+        <label for="title">Title</label>
+        <input id="title" type="text" maxlength="120" autocomplete="off">
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="grade">Grade</label>
+          <select id="grade">
+            {% for g in range(3, 11) %}<option value="{{ g }}"{{ ' selected' if g == teacher.default_grade }}>Grade {{ g }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="need">Learner need</label>
+          <select id="need">
+            {% for key, label in needs.items() %}<option value="{{ key }}"{{ ' selected' if key == teacher.default_need }}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="text">Lesson text</label>
+        <textarea id="text" rows="9" maxlength="8000" placeholder="Paste your lesson here"></textarea>
+        <p class="hint">Pasted text only. Scanned pages and maths are not supported yet.</p>
+      </div>
+      <p id="error" class="form-error" role="alert"></p>
+      <div class="btn-row">
+        <button id="adapt" class="btn btn-primary" type="button">{{ icon('check') }}Adapt lesson</button>
+        <button id="sample" class="btn btn-quiet" type="button">Use a sample</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="review" aria-labelledby="rev-h" hidden>
+    <h2 id="rev-h">Check the result</h2>
+    <dl class="facts">
+      <div><dt>Engine</dt><dd id="f-engine"></dd></div>
+      <div><dt>Time</dt><dd id="f-time"></dd></div>
+      <div><dt>Reading level</dt><dd id="f-grade"></dd></div>
+    </dl>
+    <div class="compare">
+      <div>
+        <p class="lab" id="orig-l">Original</p>
+        <p class="orig" id="orig" aria-labelledby="orig-l"></p>
+      </div>
+      <div class="field">
+        <label for="simplified">Adapted (you can edit it)</label>
+        <textarea id="simplified" rows="8"></textarea>
+      </div>
+    </div>
+    <div id="flagbox" class="warn" role="note" hidden>
+      <strong>Check these before you approve</strong>
+      <ul id="flags"></ul>
+    </div>
+    <div class="btn-row">
+      <button id="listen" class="btn btn-quiet btn-sm" type="button">{{ icon('play') }}Listen</button>
+      <button id="stop" class="btn btn-quiet btn-sm" type="button">Stop</button>
+    </div>
+    <label class="check"><input type="checkbox" id="checked"><span>I read the adapted text and the meaning is correct.</span></label>
+    <div class="btn-row">
+      <button id="draft" class="btn btn-quiet" type="button">Save as draft</button>
+      <button id="approve" class="btn btn-primary" type="button" disabled>Approve for students</button>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='create.js') }}"></script>{% endblock %}

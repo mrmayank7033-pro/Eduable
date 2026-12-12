@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}Welcome{% endblock %} - Eduable</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="auth">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="auth-wrap">
+  <section class="auth-hero" aria-label="About Eduable">
+    <p class="brand"><span class="mark" aria-hidden="true">E</span>Eduable</p>
+    <h1 class="auth-title">Every student reads the same lesson.</h1>
+    <p class="auth-sub">Paste a lesson. Eduable makes it easier to read and to hear. You check it, then share it with your class.</p>
+    <div class="demo">
+      <p class="demo-label">Your lesson</p>
+      <p class="demo-old">The sun heats the oceans every single day, and the warm water rises into the sky as vapour.</p>
+      <p class="demo-label">What your student sees</p>
+      <p class="demo-new">The sun heats the oceans every single day. <mark>The warm water rises into the sky as vapour.</mark></p>
+    </div>
+  </section>
+  <main id="main" class="auth-panel">
+    <div class="auth-box">
+      {% block panel %}{% endblock %}
+    </div>
+  </main>
+</div>
+</body>
+</html>

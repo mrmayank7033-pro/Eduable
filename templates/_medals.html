@@ -1,0 +1,16 @@
+{# One medal drawing, used on pages and cloned by JS for the unlock popup. tier 1..6 sets the colour. #}
+{% macro medal(kind, tier, locked=False) -%}
+<svg class="medal tier-{{ tier }}{{ ' locked' if locked }}" viewBox="0 0 64 76" aria-hidden="true" focusable="false">
+  <path class="m-rib" d="M18 44 L10 72 L22 66 L28 74 L34 46 Z"/>
+  <path class="m-rib" d="M46 44 L54 72 L42 66 L36 74 L30 46 Z"/>
+  <circle class="m-bg" cx="32" cy="30" r="28"/>
+  <circle class="m-ring" cx="32" cy="30" r="22" fill="none"/>
+  {% if locked %}
+  <path class="m-ic" d="M24 30v-4a8 8 0 0 1 16 0v4h2v12H22V30zm4 0h8v-4a4 4 0 0 0-8 0z"/>
+  {% elif kind == 'lessons' %}
+  <path class="m-ic" d="M32 20c-4-3-9-4-14-3v20c5-1 10 0 14 3 4-3 9-4 14-3V17c-5-1-10 0-14 3zm-1.5 3.5v12.2c-3-1.4-6-1.9-9-1.7V21.8c3-.2 6 .3 9 1.7z"/>
+  {% else %}
+  <path class="m-ic" d="M32 15a15 15 0 1 0 0 30 15 15 0 0 0 0-30zm1.8 15.4-1.8.8-6-3.4 1.2-2.1 4.8 2.7V21h2.4z"/>
+  {% endif %}
+</svg>
+{%- endmacro %}

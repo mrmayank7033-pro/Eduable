@@ -1,0 +1,59 @@
+{% from "_medals.html" import medal %}
+<!doctype html>
+<html lang="en" data-login="{{ url_for('login') }}" data-stheme="{{ (prefs.theme if prefs else 'paper') }}" data-sfont="{{ (prefs.font if prefs else 'atkinson') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>{% block title %}Eduable{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='student.css') }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<a class="skip" href="#main">Skip to main content</a>
+{% block topbar %}
+{% set ep = request.endpoint %}
+<header class="top">
+  <a class="brand" href="{{ url_for('student_home') if student else url_for('login') }}"><span class="logo" aria-hidden="true">E</span>Eduable</a>
+  {% if student %}
+  <nav class="top-nav" aria-label="Student">
+    <a href="{{ url_for('student_home') }}" {% if ep == 'student_home' %}aria-current="page"{% endif %}>Learn</a>
+    <a href="{{ url_for('student_profile') }}" {% if ep == 'student_profile' %}aria-current="page"{% endif %}>Profile</a>
+    <a href="{{ url_for('student_settings') }}" {% if ep == 'student_settings' %}aria-current="page"{% endif %}>Reading settings</a>
+  </nav>
+  {% endif %}
+</header>
+{% endblock %}
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+{% block tabbar %}
+{% if student %}
+{% set ep = request.endpoint %}
+<nav class="tabbar" aria-label="Student">
+  <a href="{{ url_for('student_home') }}" {% if ep == 'student_home' %}aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C7 4.3 10 4.6 12 6c2-1.4 5-1.7 8-.5V19c-3-1.2-6-.9-8 .5-2-1.4-5-1.7-8-.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v13.5" stroke="currentColor" stroke-width="2"/></svg>Learn</a>
+  <a href="{{ url_for('student_profile') }}" {% if ep == 'student_profile' %}aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Profile</a>
+  <a href="{{ url_for('student_settings') }}" {% if ep == 'student_settings' %}aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Reading</a>
+</nav>
+{% endif %}
+{% endblock %}
+
+<dialog id="badge-dialog" class="celebrate" aria-labelledby="badge-name">
+  <div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="badge-medal" class="big-medal"></div>
+  <p class="cel-kicker">New badge</p>
+  <h2 id="badge-name"></h2>
+  <p id="badge-blurb" class="lead"></p>
+  <button class="btn btn-primary btn-lg" id="badge-close" type="button">Keep going</button>
+</dialog>
+<template id="medal-lessons">{{ medal('lessons', 1) }}</template>
+<template id="medal-hours">{{ medal('hours', 1) }}</template>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script id="prefs-data" type="application/json">{{ (prefs or {})|tojson }}</script>
+{% block scripts %}<script src="{{ url_for('static', filename='student.js') }}"></script>{% endblock %}
+</body>
+</html>
